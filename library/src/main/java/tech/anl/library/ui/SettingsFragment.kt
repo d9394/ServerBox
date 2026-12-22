@@ -1,6 +1,7 @@
 package tech.anl.library.ui
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.widget.Toast
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -12,6 +13,7 @@ import tech.anl.customlibrary.BuildConfig
 import tech.anl.library.R
 import tech.anl.library.ui.PhantomProcessKillerPrompt
 import tech.anl.library.utils.NetworkAddresses
+import tech.anl.library.utils.PortForwards
 import tech.anl.library.utils.ProotDebugLogger
 import tech.anl.library.utils.AnlFiles
 import tech.anl.library.utils.defaultSharedPreferences
@@ -70,7 +72,44 @@ class SettingsFragment : PreferenceFragmentCompat() {
             updateSshConnectionInfo(newValue as Boolean)
             true
         }
+        findPreference<Preference>("pref_port_forwards_lan")!!.setOnPreferenceChangeListener { _, _ ->
+            true
+        }
+        findPreference<Preference>("pref_port_forwards")!!.setOnPreferenceChangeListener { _, _ ->
+            // The change callback runs before the new value is stored, so the reload happens in
+            // the shared-preferences listener below; returning true accepts the edit.
+            true
+        }
+        updatePortForwardInfo()
         if (BuildConfig.HIDE_APP_PREFS) hidePrefs()
+    }
+
+    // Stored-value callback: by the time it fires the new rules are in SharedPreferences.
+    private val portForwardPreferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == PortForwards.RULES_KEY || key == PortForwards.LAN_KEY) {
+            val ctx = activity ?: return@OnSharedPreferenceChangeListener
+            PortForwards.reloadFromSettings(ctx)
+            updatePortForwardInfo()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        preferenceManager.sharedPreferences
+            ?.registerOnSharedPreferenceChangeListener(portForwardPreferenceListener)
+        updatePortForwardInfo()
+    }
+
+    override fun onPause() {
+        preferenceManager.sharedPreferences
+            ?.unregisterOnSharedPreferenceChangeListener(portForwardPreferenceListener)
+        super.onPause()
+    }
+
+    private fun updatePortForwardInfo() {
+        val info = findPreference<Preference>("pref_port_forwards_info") ?: return
+        val status = PortForwards.status(requireContext())
+        info.summary = status.ifEmpty { getString(R.string.pref_port_forwards_info_empty) }
     }
 
     private fun updateSshConnectionInfo(
