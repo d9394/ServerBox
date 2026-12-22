@@ -11,6 +11,7 @@ class PortForwardRuleTest {
         val rule = PortForwardRule.parse("8080:172.17.0.2:80")
 
         assertEquals(PortForwardRule(8080, "172.17.0.2", 80), rule)
+        assertEquals(PortForwardProtocol.TCP, rule!!.protocol)
     }
 
     @Test
@@ -27,6 +28,24 @@ class PortForwardRuleTest {
     }
 
     @Test
+    fun `a udp suffix selects udp and tcp stays the default`() {
+        assertEquals(
+            PortForwardRule(5353, "127.0.0.1", 53, PortForwardProtocol.UDP),
+            PortForwardRule.parse("5353:53/udp")
+        )
+        assertEquals(
+            PortForwardRule(5353, "172.17.0.2", 53, PortForwardProtocol.UDP),
+            PortForwardRule.parse("5353:172.17.0.2:53/UDP")
+        )
+        assertEquals(
+            PortForwardRule(8080, "127.0.0.1", 80, PortForwardProtocol.TCP),
+            PortForwardRule.parse("8080:80/tcp")
+        )
+        assertNull(PortForwardRule.parse("8080:80/sctp"))
+        assertNull(PortForwardRule.parse("8080:80/"))
+    }
+
+    @Test
     fun `blank lines, comments and garbage are ignored`() {
         assertNull(PortForwardRule.parse(""))
         assertNull(PortForwardRule.parse("   "))
@@ -39,17 +58,23 @@ class PortForwardRuleTest {
     }
 
     @Test
-    fun `parseRules keeps one rule per listen port and skips the rest`() {
+    fun `parseRules keeps one rule per protocol and listen port`() {
         val raw = """
             8080:80
             # a comment
             8080:127.0.0.1:81
             2222:22
+            8080:53/udp
+            8080:54/udp
 
         """.trimIndent()
 
         assertEquals(
-            listOf(PortForwardRule(8080, "127.0.0.1", 80), PortForwardRule(2222, "127.0.0.1", 22)),
+            listOf(
+                PortForwardRule(8080, "127.0.0.1", 80),
+                PortForwardRule(2222, "127.0.0.1", 22),
+                PortForwardRule(8080, "127.0.0.1", 53, PortForwardProtocol.UDP)
+            ),
             PortForwards.parseRules(raw)
         )
     }
