@@ -129,6 +129,28 @@
             android:title="@string/pref_ssh_connection_info_title"
             android:selectable="false"
             app:iconSpaceReserved="false"/>
+        <PreferenceCategory
+            android:title="@string/pref_port_forwards_category"
+            android:key="pref_port_forwards_category"
+            app:iconSpaceReserved="false">
+            <SwitchPreferenceCompat
+                android:key="pref_port_forwards_lan"
+                android:title="@string/pref_port_forwards_lan_title"
+                android:summary="@string/pref_port_forwards_lan_summary"
+                android:defaultValue="false"
+                app:iconSpaceReserved="false"/>
+            <EditTextPreference
+                android:key="pref_port_forwards"
+                android:title="@string/pref_port_forwards_title"
+                android:summary="@string/pref_port_forwards_summary"
+                android:dialogMessage="@string/pref_port_forwards_dialog"
+                app:iconSpaceReserved="false"/>
+            <Preference
+                android:key="pref_port_forwards_info"
+                android:title="@string/pref_port_forwards_info_title"
+                android:selectable="false"
+                app:iconSpaceReserved="false"/>
+        </PreferenceCategory>
     </PreferenceCategory>
     <PreferenceCategory
         android:title="@string/pref_proot_category"

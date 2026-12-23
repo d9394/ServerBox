@@ -97,6 +97,8 @@ class ServerService : Service(), CoroutineScope {
         } catch (err: Exception) {
             LogcatLogger().addExceptionBreadcrumb(err)
         }
+        // Listeners for the "listen here, forward there" rules run while this service does.
+        PortForwards.onServiceStarted(this)
         launch { watchSessions() }
         launch { stopOrphanedVmSessions() }
     }
@@ -178,6 +180,7 @@ class ServerService : Service(), CoroutineScope {
         super.onDestroy()
         releaseLocks()
         droidFilesServer.stop()
+        PortForwards.onServiceStopped()
         // Redundancy to ensure no hanging processes, given broad device spectrum.
         this.coroutineContext.cancel()
     }

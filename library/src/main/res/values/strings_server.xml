@@ -15,6 +15,14 @@
     <string name="pref_ssh_connection_info_title">Connect with</string>
     <string name="pref_ssh_connection_info_local">ssh -p 2022 &lt;user&gt;@127.0.0.1 (this device only)</string>
     <string name="pref_ssh_connection_info_lan">ssh -p 2022 &lt;user&gt;@%1$s</string>
+    <string name="pref_port_forwards_category">Port forwarding</string>
+    <string name="pref_port_forwards_title">Port forward rules</string>
+    <string name="pref_port_forwards_summary">Forward a port on this device to a service inside a session. One rule per line: listenPort:targetHost:targetPort (targetHost defaults to 127.0.0.1). Add /udp for a UDP rule; TCP is the default. Examples: 8080:172.17.0.2:80, 5353:127.0.0.1:53/udp.</string>
+    <string name="pref_port_forwards_dialog">listenPort:targetHost:targetPort, one rule per line. Append /udp for UDP (default is TCP).\n8080:127.0.0.1:8080\n8080:172.17.0.2:80\n5353:127.0.0.1:53/udp\nIf a target is a docker container, find its address inside the session with: docker inspect -f \'{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}\' &lt;container&gt;. Addresses inside a VM need the VM\'s host port instead. UDP forwards work only if the container publishes the port as UDP (docker run -p 5353:53/udp).\nLines starting with # are comments.</string>
+    <string name="pref_port_forwards_lan_title">Listen on all interfaces</string>
+    <string name="pref_port_forwards_lan_summary">Off: rules listen on 127.0.0.1 only (this device). On: rules listen on every interface, reachable from the LAN.</string>
+    <string name="pref_port_forwards_info_title">Forwarding status</string>
+    <string name="pref_port_forwards_info_empty">No rules. Add listenPort:targetHost:targetPort rules above.</string>
     <string name="session_ssh_user_password">user: %1$s   password: %2$s</string>
     <string name="session_ssh_user_keys_only">user: %1$s   (keys only)</string>
     <string name="session_ssh_no_password">(none)</string>
